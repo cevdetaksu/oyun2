@@ -3,71 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cevdet ❤️ Nehir</title>
+<title>Nehir'i Yakala 💖</title>
 
 <style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Segoe UI',sans-serif;
-}
-
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
 body{
 background:black;
-color:white;
 overflow:hidden;
+color:white;
 text-align:center;
 }
 
-/* YILDIZ */
-canvas{
-position:fixed;
-top:0;
-left:0;
-z-index:-1;
-}
-
-/* BÖLÜM */
-section{
-height:100vh;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-padding:20px;
-}
-
-h1{
-font-size:3em;
-margin-bottom:20px;
-}
+h1{margin-top:20px;}
 
 button{
-padding:15px 30px;
+padding:10px 20px;
 border:none;
-border-radius:30px;
-background:linear-gradient(45deg,#ff0077,#ff66cc);
+border-radius:20px;
+background:#ff0077;
 color:white;
-font-size:18px;
+font-size:16px;
 cursor:pointer;
-transition:0.3s;
 }
 
-button:hover{
-transform:scale(1.1);
+#gameArea{
+position:relative;
+width:100%;
+height:80vh;
+overflow:hidden;
 }
 
-/* NEON */
+.heart{
+position:absolute;
+font-size:35px;
+cursor:pointer;
+animation:float 4s linear infinite;
+}
+
+@keyframes float{
+from{transform:translateY(100vh);}
+to{transform:translateY(-100px);}
+}
+
+/* Neon Final */
 .neon{
-font-size:3em;
+font-size:40px;
 color:#ff4da6;
 text-shadow:
 0 0 5px #ff4da6,
 0 0 10px #ff4da6,
 0 0 20px #ff1a75,
-0 0 40px #ff1a75,
-0 0 80px #ff0066;
+0 0 40px #ff1a75;
 animation:pulse 1.5s infinite alternate;
 }
 
@@ -76,144 +62,91 @@ from{transform:scale(1);}
 to{transform:scale(1.1);}
 }
 
-.heart{
-font-size:40px;
-position:absolute;
-cursor:pointer;
-}
-
-#game,#counterSection,#final{
-display:none;
-}
+#final{display:none;margin-top:50px;}
 
 </style>
 </head>
 <body>
 
-<canvas id="stars"></canvas>
-
-<audio id="bgMusic" src="music.mp3" loop></audio>
-
-<section id="intro">
-<h1>Bu site sadece bir kişi için hazırlandı...</h1>
-<button onclick="startLove()">Ben Nehir’im 💖</button>
-</section>
-
-<section id="universe">
 <h1>CEVDET ❤️ NEHİR</h1>
-<p>Bu evrende milyarlarca yıldız var... Ama benim yıldızım sensin.</p>
-<br>
-<button onclick="startGame()">Aşk Yolculuğuna Başla ✨</button>
-</section>
+<p>Doğru kalbi bul 🎯</p>
+<button onclick="startGame()">Oyunu Başlat 💖</button>
 
-<section id="game">
-<h1>Kalpleri Yakala 💗</h1>
-<p>3 kalbi yakala ve sürprizi gör...</p>
-<div id="score">0</div>
-</section>
+<div id="gameArea"></div>
 
-<section id="counterSection">
-<h1>9 Ocak'tan beri 💖</h1>
-<h2 id="counter"></h2>
-</section>
+<h2 id="level">Seviye: 1</h2>
+<h2 id="score">Puan: 0</h2>
 
-<section id="final">
+<div id="final">
 <p>Bu sadece bir hediye değil...</p>
 <p>Benim sana verdiğim söz.</p>
-<br>
 <h1 class="neon">tontişkom ❤️</h1>
-</section>
+</div>
 
 <script>
 
-/* YILDIZ */
-const canvas=document.getElementById("stars");
-const ctx=canvas.getContext("2d");
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
-
-let stars=[];
-for(let i=0;i<200;i++){
-stars.push({
-x:Math.random()*canvas.width,
-y:Math.random()*canvas.height,
-r:Math.random()*2
-});
-}
-
-function draw(){
-ctx.clearRect(0,0,canvas.width,canvas.height);
-ctx.fillStyle="white";
-stars.forEach(s=>{
-ctx.beginPath();
-ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-ctx.fill();
-});
-requestAnimationFrame(draw);
-}
-draw();
-
-/* BAŞLANGIÇ */
-function startLove(){
-
-// MÜZİK BAŞLAT (mobil uyumlu)
-let music=document.getElementById("bgMusic");
-music.play();
-
-document.getElementById("intro").style.display="none";
-document.getElementById("universe").style.display="flex";
-}
+let level=1;
+let score=0;
+let gameRunning=false;
 
 function startGame(){
-document.getElementById("universe").style.display="none";
-document.getElementById("game").style.display="flex";
-spawnHeart();
+gameRunning=true;
+spawnHearts();
 }
 
-/* OYUN */
-let score=0;
+function spawnHearts(){
 
-function spawnHeart(){
+if(!gameRunning) return;
+
+let gameArea=document.getElementById("gameArea");
+gameArea.innerHTML="";
+
+let totalHearts=5+level;
+
+let correctIndex=Math.floor(Math.random()*totalHearts);
+
+for(let i=0;i<totalHearts;i++){
 let heart=document.createElement("div");
-heart.innerHTML="💗";
 heart.className="heart";
-heart.style.top=Math.random()*80+"vh";
-heart.style.left=Math.random()*80+"vw";
+heart.style.left=Math.random()*90+"%";
 
+if(i===correctIndex){
+heart.innerHTML="💖";
 heart.onclick=function(){
-score++;
-document.getElementById("score").innerText=score;
-heart.remove();
-if(score<3){
-spawnHeart();
-}else{
+score+=10;
+level++;
+updateStats();
+if(level>5){
 endGame();
+}else{
+spawnHearts();
 }
 };
+}else{
+heart.innerHTML="💗";
+heart.onclick=function(){
+score-=5;
+updateStats();
+};
+}
 
-document.body.appendChild(heart);
+gameArea.appendChild(heart);
+}
+}
+
+function updateStats(){
+document.getElementById("level").innerText="Seviye: "+level;
+document.getElementById("score").innerText="Puan: "+score;
 }
 
 function endGame(){
-document.getElementById("game").style.display="none";
-document.getElementById("counterSection").style.display="flex";
-startCounter();
-}
-
-/* SAYAÇ */
-function startCounter(){
-let startDate=new Date("2026-01-09");
-let today=new Date();
-let diff=Math.floor((today-startDate)/(1000*60*60*24));
-document.getElementById("counter").innerText=diff+" gündür kalbimi çalıyorsun 💖";
-
-setTimeout(()=>{
-document.getElementById("counterSection").style.display="none";
-document.getElementById("final").style.display="flex";
-},5000);
+gameRunning=false;
+document.getElementById("gameArea").innerHTML="";
+document.getElementById("final").style.display="block";
 }
 
 </script>
 
 </body>
 </html>
+
